@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LogicVault NXS | Diagnostic Software, Devices & IC Modules</title>
+<meta name="description" content="LogicVault NXS develops EV, battery and UDS diagnostic software. Diagnosis devices and IC-based products for industrial, home-automation and automotive applications are under development.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050a1f; --bg2:#0a1230; --card:#0f1a3d; --line:#1f2c55; --text:#e8edf8; --muted:#9aa6c4;
+  --accent:#4fd1e8; --accent2:#7c8cff; --ok:#34d399; --warn:#fbbf24; --navy:#050a30;
+  --grad:linear-gradient(135deg,#4fd1e8,#7c8cff);
+  --radius:16px; --shadow:0 10px 40px rgba(0,0,0,.35);
+}
+[data-theme="light"]{
+  --bg:#f4f6fb; --bg2:#ffffff; --card:#ffffff; --line:#dce2ee; --text:#0b1433; --muted:#55627a;
+  --accent:#0891b2; --shadow:0 10px 30px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:clip;transition:background .3s,color .3s}
+body.lock{overflow:hidden}
+h1,h2,h3,h4{font-family:"Space Grotesk",sans-serif;line-height:1.2}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:999px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;transition:transform .2s,border-color .2s;font-size:.95rem;font-family:inherit}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+.btn.primary{background:var(--grad);color:#fff;border:none}
+.btn:focus-visible,.chip:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tag{display:inline-block;font-size:.75rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status.live{color:var(--ok);background:rgba(52,211,153,.12)}
+.status.dev{color:var(--warn);background:rgba(251,191,36,.12)}
+.logo-box{background:var(--navy);border-radius:8px;overflow:hidden;display:inline-block;line-height:0}
+.logo-box img{height:38px;width:auto}
+
+/* nav */
+header{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.scrolled{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:12px}
+.links{display:flex;gap:24px;align-items:center}
+.links a{color:var(--muted);font-weight:500;font-size:.95rem}
+.links a:hover,.links a.active{color:var(--text)}
+.nav-right{display:flex;gap:8px;align-items:center}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;display:grid;place-items:center;position:relative;font-size:1rem;flex:none}
+.badge{position:absolute;top:-4px;right:-4px;background:var(--accent);color:#04121a;font-size:.68rem;font-weight:700;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.burger{display:none}
+
+/* hero */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:110px 0 60px;overflow:hidden}
+#circuit{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:50px;align-items:center}
+.hero h1{font-size:clamp(2rem,5vw,3.6rem);margin:18px 0}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.typed-line{display:block;min-height:1.2em;color:var(--accent)}
+.typed-line::after{content:"";display:inline-block;width:2px;height:.9em;background:var(--accent);margin-left:3px;vertical-align:-.1em;animation:blink .8s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.hero p.lead{color:var(--muted);font-size:1.08rem;max-width:560px}
+.ctas{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:44px}
+.stat{border-left:2px solid var(--accent);padding-left:12px}
+.stat b{font-family:"Space Grotesk";font-size:1.6rem;display:block}
+.stat small{color:var(--muted);font-size:.8rem}
+.console{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.console .bar{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+.console .bar i{width:10px;height:10px;border-radius:50%;background:#ef4444}
+.console .bar i:nth-child(2){background:#f59e0b}.console .bar i:nth-child(3){background:#22c55e}
+.console .bar span{margin-left:auto;font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.console pre{padding:14px;font-family:"JetBrains Mono",monospace;font-size:.74rem;height:260px;overflow:hidden;color:var(--muted);white-space:pre}
+.console .id{color:var(--accent)} .console .ok{color:var(--ok)} .console .w{color:var(--warn)}
+.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.gauge{padding:12px;text-align:center;border-right:1px solid var(--line)}
+.gauge:last-child{border:none}
+.gauge b{font-family:"Space Grotesk";font-size:1.2rem;display:block}
+.gauge small{color:var(--muted);font-size:.72rem}
+
+/* sections */
+section{padding:90px 0}
+.sec-head{text-align:center;max-width:720px;margin:0 auto 42px}
+.sec-head h2{font-size:clamp(1.7rem,3.5vw,2.5rem);margin:12px 0}
+.sec-head p{color:var(--muted)}
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:12px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);margin-bottom:26px;font-size:.93rem}
+.notice b{color:var(--warn)}
+
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.pillar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;transition:transform .3s,border-color .3s}
+.pillar:hover{transform:translateY(-6px);border-color:var(--accent)}
+.pillar .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px}
+.ico{width:50px;height:50px;border-radius:14px;background:var(--grad);display:grid;place-items:center;flex:none}
+.ico svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2}
+.pillar h3{margin-bottom:8px}
+.pillar p{color:var(--muted);font-size:.95rem}
+.pillar ul{list-style:none;margin-top:14px}
+.pillar li{font-size:.9rem;padding:4px 0;color:var(--muted)}
+.pillar li::before{content:"▹ ";color:var(--accent)}
+
+/* catalogue */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:24px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;font:500 .9rem Inter,sans-serif}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent}
+.search{flex:1 1 220px;max-width:340px;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:16px Inter,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:10px;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h4{font-size:1.1rem}
+.card p{color:var(--muted);font-size:.92rem;flex:1}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap}
+.card .actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.card .actions .btn{padding:8px 14px;font-size:.86rem;flex:1}
+.pic{height:116px;border-radius:12px;background:radial-gradient(circle at 30% 30%,rgba(79,209,232,.22),transparent 60%),radial-gradient(circle at 80% 70%,rgba(124,140,255,.28),transparent 60%),var(--bg2);border:1px solid var(--line);display:grid;place-items:center}
+.pic svg{width:54px;height:54px;stroke:var(--accent);fill:none;stroke-width:1.5}
+.card.dev .pic{filter:grayscale(.5)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px}
+
+/* industries */
+.inds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.ind{border-radius:var(--radius);padding:28px;min-height:220px;border:1px solid var(--line);background:var(--card);position:relative;overflow:hidden;cursor:pointer;text-align:left;color:var(--text);font:inherit}
+.ind::after{content:"";position:absolute;right:-40%;bottom:-60%;width:260px;height:260px;border-radius:50%;background:var(--grad);opacity:.12;transition:transform .5s}
+.ind:hover::after{transform:scale(1.6)}
+.ind h3{margin:0 0 8px;font-size:1.35rem}
+.ind p{color:var(--muted);font-size:.93rem}
+.ind .more{margin-top:14px;color:var(--accent);font-weight:600;font-size:.9rem}
+
+/* journey */
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;position:relative}
+.jstep{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;position:relative}
+.jstep .n{width:38px;height:38px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;margin:0 auto 10px;font-family:"Space Grotesk";font-weight:700}
+.jstep h4{font-size:.98rem;margin-bottom:4px}
+.jstep p{font-size:.82rem;color:var(--muted)}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px;align-items:center}
+.about p{color:var(--muted);margin-bottom:14px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.checks div{display:flex;gap:10px;font-size:.93rem}
+.checks div::before{content:"✓";color:var(--ok);font-weight:700}
+.about-visual{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:34px;text-align:center}
+.about-visual .logo-box img{height:auto;width:100%;max-width:380px}
+.about-visual .logo-box{margin:0 auto 16px}
+
+/* faq */
+.faq{max-width:820px;margin:0 auto}
+.qa{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--card);overflow:hidden}
+.qa button{width:100%;text-align:left;padding:18px 20px;background:none;border:none;color:var(--text);font:600 1rem Inter,sans-serif;cursor:pointer;display:flex;justify-content:space-between;gap:10px;min-height:44px}
+.qa button span{transition:transform .3s;color:var(--accent);flex:none}
+.qa.open button span{transform:rotate(45deg)}
+.qa .ans{max-height:0;overflow:hidden;transition:max-height .35s;color:var(--muted);padding:0 20px}
+.qa.open .ans{max-height:400px;padding-bottom:18px}
+
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:36px}
+.mailcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column;gap:14px}
+.mailcard .addr{font-family:"Space Grotesk";font-size:clamp(1.2rem,3vw,1.6rem);word-break:break-all;color:var(--accent)}
+.mailcard p{color:var(--muted);font-size:.93rem}
+form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form .full{grid-column:1/-1}
+label{font-size:.84rem;color:var(--muted);display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:16px Inter,sans-serif}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.enq-list{display:flex;flex-wrap:wrap;gap:6px;min-height:20px}
+.enq-list .tag{background:var(--bg);cursor:pointer;white-space:normal}
+.enq-list .tag:hover{border-color:#ef4444;color:#ef4444}
+
+footer{border-top:1px solid var(--line);padding:40px 0 30px;background:var(--bg2)}
+.foot{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:30px}
+.foot h5{font-family:"Space Grotesk";font-size:1rem;margin-bottom:12px}
+.foot a,.foot p{color:var(--muted);font-size:.92rem;display:block;margin-bottom:6px}
+.foot a:hover{color:var(--accent)}
+.copy{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:.86rem;flex-wrap:wrap;gap:10px}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(3,6,20,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal.show{display:flex}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:600px;width:100%;max-height:90vh;overflow:auto;padding:28px;position:relative;animation:pop .3s}
+@keyframes pop{from{transform:scale(.95);opacity:0}}
+.mbox .x{position:absolute;top:12px;right:12px}
+.mbox h3{font-size:1.5rem;margin:10px 40px 10px 0}
+.mbox p{color:var(--muted)}
+.mbox ul{margin:14px 0 20px 18px;color:var(--muted)}
+.mbox li{margin:6px 0}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(140px);background:var(--card);border:1px solid var(--accent);padding:12px 20px;border-radius:999px;z-index:200;transition:transform .35s;box-shadow:var(--shadow);font-size:.92rem;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.totop{position:fixed;right:18px;bottom:18px;z-index:60;opacity:0;pointer-events:none;transition:.3s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* ===== product information sheet (template) ===== */
+.sheet{position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+.sheet.show{display:block}
+.sheet-bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.sheet-bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
+.sheet-bar .logo-box img{height:32px}
+.sheet-bar .acts{display:flex;gap:8px}
+.sheet-bar .btn{min-height:40px;padding:8px 16px;font-size:.88rem}
+.ps-hero{padding:36px 0 26px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 90% 0,rgba(124,140,255,.18),transparent 50%),var(--bg2)}
+.ps-hero .crumb{color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.ps-hero h1{font-size:clamp(1.8rem,4.5vw,3rem);margin:8px 0}
+.ps-hero p{color:var(--muted);max-width:720px;font-size:1.05rem}
+.spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin-top:22px}
+.spec div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.spec small{display:block;color:var(--muted);font-size:.76rem}
+.spec b{font-size:.93rem;font-weight:600}
+.ps-body{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;padding:34px 20px 70px}
+.toc{position:sticky;top:84px;align-self:start;display:flex;flex-direction:column;gap:2px}
+.toc a{padding:9px 12px;border-radius:8px;color:var(--muted);font-size:.9rem;border-left:2px solid transparent;display:flex;gap:10px}
+.toc a span{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--accent);flex:none;padding-top:2px}
+.toc a.on{color:var(--text);background:var(--card);border-left-color:var(--accent)}
+.blk{padding:6px 0 30px;margin-bottom:26px;border-bottom:1px solid var(--line);scroll-margin-top:84px}
+.blk:last-child{border:none}
+.blk h2{font-size:1.45rem;margin-bottom:6px;display:flex;gap:12px;align-items:center}
+.blk h2 .num{width:34px;height:34px;border-radius:10px;background:var(--grad);color:#fff;font-size:.95rem;display:grid;place-items:center;flex:none}
+.blk .intro{color:var(--muted);margin-bottom:14px}
+.blk ul.feat{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.blk ul.feat li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.93rem;display:flex;gap:10px}
+.blk ul.feat li::before{content:"✓";color:var(--ok);font-weight:700}
+.req{width:100%;border-collapse:collapse;font-size:.93rem}
+.req td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.req td:first-child{color:var(--muted);width:38%}
+ol.steps{list-style:none;counter-reset:st;position:relative}
+ol.steps li{counter-increment:st;position:relative;padding:0 0 18px 50px}
+ol.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:700 .85rem "Space Grotesk",sans-serif;background:var(--bg)}
+ol.steps li::after{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps b{display:block;margin-bottom:2px;padding-top:4px}
+ol.steps p{color:var(--muted);font-size:.93rem}
+.tip{margin-top:6px;padding:12px 14px;border-radius:10px;background:rgba(79,209,232,.08);border:1px solid rgba(79,209,232,.3);font-size:.9rem}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 16px}
+.flow span{padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.82rem}
+.flow i{color:var(--accent);font-style:normal}
+.trbl{display:grid;gap:10px}
+.trbl div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.trbl b{display:block;font-size:.93rem}
+.trbl p{color:var(--muted);font-size:.9rem}
+.cta-box{background:var(--grad);border-radius:var(--radius);padding:26px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta-box h3{font-size:1.3rem}
+.cta-box .btn{background:#fff;color:#0b1433;border:none}
+
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+
+/* ===== responsive: tablet ===== */
+@media(max-width:1080px){
+  .journey{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:960px){
+  .hero-grid,.about,.contact{grid-template-columns:minmax(0,1fr)}
+  .hero{min-height:auto}
+  .pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .inds{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ind{padding:22px}
+  .links{position:fixed;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg2);padding:10px 20px;border-bottom:1px solid var(--line);transform:translateY(-140%);transition:transform .35s;max-height:calc(100vh - 72px);overflow:auto}
+  .links a{padding:14px 0;border-bottom:1px solid var(--line)}
+  .links.open{transform:none}
+  .burger{display:grid}
+  .ps-body{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}
+  .toc{position:sticky;top:64px;z-index:4;flex-direction:row;overflow-x:auto;gap:6px;padding:12px 0;margin:0 -20px 20px;padding-left:20px;padding-right:20px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+  .toc::-webkit-scrollbar{display:none}
+  .toc a{flex:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;white-space:nowrap}
+  .toc a.on{border-color:var(--accent)}
+  .blk{scroll-margin-top:130px}
+}
+/* ===== responsive: phone ===== */
+@media(max-width:700px){
+  .pillars,.inds{grid-template-columns:minmax(0,1fr)}
+  .journey{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .foot{grid-template-columns:1fr 1fr}
+  .foot>div:first-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  form,.checks{grid-template-columns:minmax(0,1fr)}
+  section{padding:64px 0}
+  .logo-box img{height:32px}
+  .console pre{font-size:.66rem;height:220px}
+  .sheet-bar .btn .lbl{display:none}
+  .req td{display:block;width:auto!important;border:none;padding:2px 0}
+  .req tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  .journey{grid-template-columns:minmax(0,1fr)}
+  .jstep{display:flex;gap:14px;text-align:left;align-items:center}
+  .jstep .n{margin:0}
+}
+@media print{
+  header,.totop,.toast,.sheet-bar .acts,.toc,.cta-box,main,footer{display:none!important}
+  .sheet{position:static;display:block!important;overflow:visible}
+  .ps-body{grid-template-columns:1fr}
+  body{background:#fff;color:#000}
+  .blk{break-inside:avoid-page}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="wrap nav">
+    <a href="#home" class="logo-box" aria-label="LogicVault NXS home"><img src="assets/logo.png" alt="LogicVault NXS"></a>
+    <nav class="links" id="links">
+      <a href="#home">Home</a>
+      <a href="#software">Software</a>
+      <a href="#devices">Devices</a>
+      <a href="#ic">IC Modules</a>
+      <a href="#journey">How to use</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" id="theme" title="Light / dark" aria-label="Toggle light or dark theme">☀</button>
+      <button class="icon-btn" id="cartBtn" title="Enquiry list" aria-label="Enquiry list">✉<span class="badge" id="cartCount">0</span></button>
+      <button class="icon-btn burger" id="burger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <canvas id="circuit" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="tag">Diagnostics · Devices · Components</span>
+      <h1>Diagnostic software for <em>electric vehicles</em> <span class="typed-line" id="typed"></span></h1>
+      <p class="lead">LogicVault NXS builds compact, DBC-configurable diagnostic software for EVs, batteries and ECUs. Diagnosis devices and IC-based products for automotive, industrial and home automation are under development.</p>
+      <div class="ctas">
+        <a href="#software" class="btn primary">Explore software →</a>
+        <a href="#contact" class="btn">Request a demo</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b data-count="6">0</b><small>Software tools</small></div>
+        <div class="stat"><b data-count="100">0</b><small>Cells per BMS test</small></div>
+        <div class="stat"><b data-count="16">0</b><small>Live plots (4×4)</small></div>
+        <div class="stat"><b data-count="3">0</b><small>Industry segments</small></div>
+      </div>
+    </div>
+    <div class="console reveal" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span>EV Diagnosis Studio · CAN 500 kbit/s</span></div>
+      <pre id="canlog"></pre>
+      <div class="gauges">
+        <div class="gauge"><b id="gSoc">82%</b><small>SOC</small></div>
+        <div class="gauge"><b id="gV">356 V</b><small>Pack</small></div>
+        <div class="gauge"><b id="gT">31 °C</b><small>Temp</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">What we do</span>
+      <h2>Three product lines, one engineering team</h2>
+      <p>Software available today; hardware and IC-based products in development.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar reveal">
+        <div class="head"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9l3 3-3 3"/></svg></div><span class="status live">Available</span></div>
+        <h3>Diagnostic Software</h3>
+        <p>Windows tools for EV, battery and UDS diagnostics, all configured from your DBC file.</p>
+        <ul><li>PCAN live data, logging and replay</li><li>PDF / HTML / CSV reports</li><li>Licensed per PC, with support</li></ul>
+      </div>
+      <div class="pillar reveal">
+        <div class="head"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 10h6M12 18h.01"/></svg></div><span class="status dev">Under development</span></div>
+        <h3>Diagnosis Devices</h3>
+        <p>CAN interfaces, harnesses and test kits designed to work with our software.</p>
+        <ul><li>USB-CAN / CAN-FD interface</li><li>OBD and custom harnesses</li><li>BMS bench test kit</li></ul>
+      </div>
+      <div class="pillar reveal">
+        <div class="head"><div class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div><span class="status dev">Under development</span></div>
+        <h3>IC-Based Products & Modules</h3>
+        <p>IC modules for industrial, home-automation and automotive applications.</p>
+        <ul><li>CAN / RS-485 interface modules</li><li>Wireless and sensor modules</li><li>Power and relay modules</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="software">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">Software</span>
+      <h2>Diagnostic software suite</h2>
+      <p>Open <b>Product info</b> for the full guide: installation, licence validation, configuration, use and report generation.</p>
+    </div>
+    <div class="toolbar">
+      <div class="chips" data-target="swGrid">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="ev">EV / Vehicle</button>
+        <button class="chip" data-f="battery">Battery</button>
+        <button class="chip" data-f="tools">Utilities</button>
+      </div>
+    </div>
+    <div class="grid" id="swGrid"></div>
+  </div>
+</section>
+
+<section id="devices" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">Hardware</span>
+      <h2>Diagnosis devices</h2>
+    </div>
+    <div class="notice reveal"><span>⚙</span><div><b>Under development.</b> These devices are not yet available for order. Tap <b>Register interest</b> and we will email you when they launch.</div></div>
+    <div class="grid" id="devGrid"></div>
+  </div>
+</section>
+
+<section id="ic">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">IC-based products</span>
+      <h2>IC modules by application</h2>
+    </div>
+    <div class="notice reveal"><span>⚙</span><div><b>Under development.</b> Our IC-based product range is being prepared. Register interest to hear about availability.</div></div>
+    <div class="toolbar">
+      <div class="chips" data-target="icGrid">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="automotive">Automotive</button>
+        <button class="chip" data-f="industrial">Industrial</button>
+        <button class="chip" data-f="home">Home Automation</button>
+      </div>
+      <input class="search" id="icSearch" placeholder="Search modules…" aria-label="Search modules">
+    </div>
+    <div class="grid" id="icGrid"></div>
+  </div>
+</section>
+
+<section id="industries" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="tag">Industries</span><h2>Where our products work</h2></div>
+    <div class="inds">
+      <button class="ind reveal" data-go="automotive"><h3>Automotive & EV</h3><p>CAN/UDS diagnostics, BMS end-of-line testing, vehicle design simulation, and automotive IC modules.</p><div class="more">See automotive modules →</div></button>
+      <button class="ind reveal" data-go="industrial"><h3>Industrial</h3><p>Isolated interfaces, RS-485 and CAN modules, power and sensing for automation and test benches.</p><div class="more">See industrial modules →</div></button>
+      <button class="ind reveal" data-go="home"><h3>Home Automation</h3><p>Wireless, relay and AC-DC power modules for smart-home products.</p><div class="more">See home-automation modules →</div></button>
+    </div>
+  </div>
+</section>
+
+<section id="journey">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">How to use</span>
+      <h2>Every product follows the same six steps</h2>
+      <p>Each product information page explains these steps in detail for that product.</p>
+    </div>
+    <div class="journey">
+      <div class="jstep reveal"><div class="n">1</div><div><h4>Install</h4><p>PCAN driver, then the software package</p></div></div>
+      <div class="jstep reveal"><div class="n">2</div><div><h4>Validate licence</h4><p>Locked to your PC and expiry date</p></div></div>
+      <div class="jstep reveal"><div class="n">3</div><div><h4>Configure</h4><p>Import DBC once, save the config</p></div></div>
+      <div class="jstep reveal"><div class="n">4</div><div><h4>Connect & run</h4><p>PCAN live data, tests or simulation</p></div></div>
+      <div class="jstep reveal"><div class="n">5</div><div><h4>Analyse</h4><p>Plots, reference lines, logs</p></div></div>
+      <div class="jstep reveal"><div class="n">6</div><div><h4>Report</h4><p>PDF, HTML or CSV output</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="alt">
+  <div class="wrap about">
+    <div class="reveal">
+      <span class="tag">About us</span>
+      <h2 style="font-size:clamp(1.7rem,3.5vw,2.4rem);margin:12px 0 18px">Built from real EV validation work</h2>
+      <p>LogicVault NXS develops practical diagnostic software. Our tools come from system-engineering and validation work on electric vehicles, so they solve problems found on the test bench.</p>
+      <p>We are now extending into diagnosis hardware and IC-based modules for automotive, industrial and home-automation customers.</p>
+      <div class="checks">
+        <div>DBC-driven, configurable tools</div>
+        <div>Professional PDF reports</div>
+        <div>One-time configuration</div>
+        <div>Direct engineering support</div>
+      </div>
+    </div>
+    <div class="about-visual reveal">
+      <div class="logo-box"><img src="assets/logo.png" alt="LogicVault NXS"></div>
+      <p style="color:var(--muted)">Diagnostics · Devices · Components</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="tag">FAQ</span><h2>Common questions</h2></div>
+    <div class="faq" id="faq"></div>
+  </div>
+</section>
+
+<section id="contact" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag">Contact</span>
+      <h2>Request a demo, quote or licence</h2>
+      <p>The form opens your email app with everything filled in.</p>
+    </div>
+    <div class="contact">
+      <div class="mailcard reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+        <small style="color:var(--muted)">Email us</small>
+        <a class="addr" href="mailto:info@logicvault.in" id="mailAddr">info@logicvault.in</a>
+        <p>For demos, quotations, licence requests and renewals, and interest in upcoming devices and IC-based products.</p>
+        <button class="btn" id="copyMail" type="button">Copy email address</button>
+      </div>
+      <form id="enqForm" class="reveal">
+        <div><label for="fName">Name *</label><input id="fName" required name="name"></div>
+        <div><label for="fCo">Company</label><input id="fCo" name="company"></div>
+        <div class="full"><label for="fMail">Your email *</label><input id="fMail" required type="email" name="email"></div>
+        <div class="full"><label for="fType">Enquiry type</label>
+          <select id="fType" name="type"><option>Software demo</option><option>Software quotation</option><option>Licence request / renewal</option><option>Interest in devices (under development)</option><option>Interest in IC-based products (under development)</option><option>Other</option></select></div>
+        <div class="full"><label>Products selected (tap to remove)</label><div class="enq-list" id="enqList"></div></div>
+        <div class="full"><label for="fMsg">Message</label><textarea id="fMsg" name="msg" rows="4"></textarea></div>
+        <div class="full"><button class="btn primary" type="submit" style="width:100%">Send enquiry →</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="logo-box" style="margin-bottom:14px"><img src="assets/logo.png" alt="LogicVault NXS"></div>
+        <p>Diagnostic software for EVs, batteries and ECUs. Devices and IC-based products under development.</p>
+      </div>
+      <div><h5>Products</h5><a href="#software">Software</a><a href="#devices">Devices</a><a href="#ic">IC modules</a></div>
+      <div><h5>Company</h5><a href="#about">About</a><a href="#journey">How to use</a><a href="mailto:info@logicvault.in">info@logicvault.in</a></div>
+    </div>
+    <div class="copy"><span>© <span id="yr"></span> LogicVault NXS. All rights reserved.</span><span>Developed by: LogicVault NXS</span></div>
+  </div>
+</footer>
+
+<!-- Product information sheet: filled from the PRODUCT TEMPLATE in the script -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Product information">
+  <div class="sheet-bar"><div class="wrap">
+    <a href="#software" class="logo-box" aria-label="Back to products"><img src="assets/logo.png" alt="LogicVault NXS"></a>
+    <div class="acts">
+      <button class="btn" id="psPrint" type="button">⎙ <span class="lbl">Print / PDF</span></button>
+      <button class="btn" id="psClose" type="button">✕ <span class="lbl">Close</span></button>
+    </div>
+  </div></div>
+  <div id="psContent"></div>
+</div>
+
+<div class="modal" id="modal"><div class="mbox"><button class="icon-btn x" id="mClose" aria-label="Close">✕</button><div id="mBody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<button class="icon-btn totop" id="toTop" aria-label="Back to top">↑</button>
+
+<script>
+{
+/* =====================================================================
+   EDIT YOUR DATA HERE
+   ===================================================================== */
+const EMAIL = "info@logicvault.in";
+
+/* ---------- COMMON TEXT USED BY EVERY SOFTWARE PRODUCT ---------- */
+const COMMON = {
+  requirements: [
+    ["Operating system","Windows 10 / 11, 64-bit"],
+    ["Processor / memory","Intel Core i5 or equivalent, 8 GB RAM (recommended)"],
+    ["Display","1366 × 768 minimum, 1920 × 1080 recommended"],
+    ["CAN interface","PEAK PCAN-USB (or PCAN-USB FD) with PEAK driver installed"],
+    ["Files needed","DBC file of your vehicle / battery / ECU"],
+    ["Other","PDF reader for reports; email app for licence requests"]
+  ],
+  install: [
+    ["Install the PCAN driver","Download the PCAN-USB driver from the PEAK-System website, install it, then connect the PCAN-USB adapter. Check it appears under Device Manager → CAN-Hardware."],
+    ["Get the software package","After your order, LogicVault NXS emails a download link for the package (.zip or setup .exe)."],
+    ["Install / extract","Run the setup, or extract the .zip to a folder such as C:\\LogicVault\\{NAME}. Keep all files of the package in the same folder."],
+    ["Create a shortcut","Pin the application to the Start menu or desktop. If Windows SmartScreen appears on first launch, choose More info → Run anyway."],
+    ["Keep your DBC ready","Copy the DBC file for your vehicle, battery or ECU to a known folder; you need it once during configuration."]
+  ],
+  licence: [
+    ["Launch the application","The LogicVault NXS splash screen appears while the licence is checked."],
+    ["Automatic licence check","The licence is locked to this PC's MAC ID and has an expiry date. Both are verified on every start."],
+    ["Valid licence","The application opens normally; licence holder and expiry date are shown in the About / Licence screen."],
+    ["Missing, expired or wrong PC","A pop-up explains the problem, then the Licence Request form opens. Fill in name, designation, company profile and contact details."],
+    ["Send the request","Click Send. Your default email app opens with the request and this PC's MAC ID addressed to {EMAIL}. Send the email."],
+    ["Install the licence file","Copy the licence file you receive into the application folder (or use Load licence), then restart the application."]
+  ],
+  licenceTip:"Renew before the expiry date by sending a renewal request the same way. A licence cannot be moved to another PC without a new request.",
+  trouble: [
+    ["PCAN not detected","Reinstall the PEAK driver, reconnect the adapter, and close other CAN tools that may hold the channel."],
+    ["No data after Connect","Check the baud rate (e.g. 500 kbit/s), CAN-H/CAN-L wiring, termination (120 Ω) and that the ECU is powered."],
+    ["Signals show wrong values","Confirm the DBC matches the ECU software version and re-check signal mapping in the configuration."],
+    ["Licence error after PC change","A new network adapter changes the MAC ID. Send a new licence request."]
+  ]
+};
+
+/* ---------- PRODUCT TEMPLATE ----------
+   To add a product, copy one object below and change its fields:
+   id, name, cat (ev | battery | tools), tag, icon, tagline, desc,
+   specs [label,value], features [], config [[title,text]], use [[title,text]],
+   analysis [[title,text]], report [[title,text]], reportOut [], optional:
+   needsPcan:false, licenceNote, extraTrouble [[title,text]]                 */
+const SOFTWARE = [
+ {id:"ev-diagnosis-studio", name:"EV Diagnosis Studio", cat:"ev", tag:"Whole vehicle", icon:"car",
+  tagline:"Whole-vehicle CAN diagnostics with live component status, faults, plots, logging and replay.",
+  desc:"Monitor every CAN node of the vehicle, see active faults only when they occur, plot signals and generate reports.",
+  specs:[["Interface","PCAN-USB"],["Configuration","DBC → saved config file"],["Logging","ASC and CSV"],["Reports","PDF or HTML"],["Offline mode","ASC log replay"],["Licence","Per PC, with expiry"]],
+  features:["Active / inactive status of every component from a DBC signal","Live-value cards per component, draggable to rearrange","Fault and alarm grid that shows only active (high) faults","Plots tab with 4 × 4 grid, enable / disable per plot","Two reference lines with draggable value flags and delta","Transmit window by CAN ID or by signal (raw or physical value)","ASC replay through dashboard and plots","ASC / CSV logging and PDF / HTML report"],
+  config:[["Open the Configuration tab","Click Import DBC and select your vehicle DBC."],["Define components","For each ECU (BMS, MCU, VCU, OBC, DC-DC…) choose the signal that indicates active / inactive."],["Pick key signals","Select live-value signals per component, e.g. brake status, ignition 1/2, MCU status, battery SOC and temperature."],["Mark faults and alarms","Tick the fault / alarm signals; they appear in the fault grid only when high."],["Select plot signals","Choose signals for the 4 × 4 plot grid."],["Save configuration","Save the config file. Next time, load it directly; the DBC is not needed again."]],
+  use:[["Set up PCAN","In the PCAN Settings tab select the channel and baud rate, then click Connect."],["Read the dashboard","Component cards show active / inactive status; live-value cards update in real time. Drag cards to reorder."],["Watch faults","The fault datagrid at the bottom lists only faults and alarms that are currently active."],["Transmit if needed","Open the Transmit window to send messages by CAN ID or by signal, using raw or physical values, with repeat and loop options."],["Start logging","Start ASC and / or CSV logging for the test run."],["Replay offline","Import an .asc file to replay a recorded drive through the dashboard and plots."]],
+  analysis:[["Plots tab","Enable the plots you need in the 4 × 4 grid; zoom each plot individually."],["Reference lines","Enable the primary reference line and drag it; each plot shows a flag with “signal = value”."],["Delta measurement","Enable the secondary line to read values and delta against the primary line."]],
+  report:[["Stop logging","Stop the run so that logs are closed."],["Generate report","Click Report and choose PDF or HTML."],["Review and save","Check the report and save it with the project name and date."]],
+  reportOut:["Project and vehicle details","Component status summary","Active faults and alarms list","Signal snapshot table","Plots with reference-line values"]},
+
+ {id:"li-ion-battery-insight", name:"Li-Ion Battery Insight", cat:"battery", tag:"Battery / BMS EOL", icon:"battery",
+  tagline:"Battery monitoring and BMS end-of-line tester for packs up to 100 cells and 10 temperature sensors.",
+  desc:"Live battery dashboard plus an end-of-line tester that cross-checks CAN values against measuring instruments.",
+  specs:[["Cells","Up to 100 (add beyond 12 with +)"],["Temperature sensors","Up to 10"],["Interface","PCAN-USB"],["Configuration","DBC → saved config"],["Reports","1-page PDF + detailed CSV"],["Logging","CSV (10 ms – 1 s) and ASC"]],
+  features:["Live dashboard with SOC, current, pack voltage, min / max cell and temperature","Two plots with primary and secondary axes and computed capacity","Draggable reference line with per-plot value flags","EOL cell-voltage test against multimeter with ± % limits","Temperature test against a temperature tester","Pack voltage: CAN vs cell sum vs multimeter","Current test: 10 samples from 1 A to peak against the tester","Instrument name recorded per test for traceability"],
+  config:[["Enter project information","Project name, software, hardware and bootloader versions. Date and time are filled automatically and cannot be edited."],["Import DBC","Load the BMS DBC file."],["Map signals","Map cell voltages, min / max cell, pack voltage, pack current, SOC, temperature sensors, min / max temperature and software version (major, minor, micro, nano)."],["Set cell and sensor count","Set the number of cells (use + beyond 12) and temperature sensors."],["Save configuration","Save the config file; the DBC is not required again. One config file is shared by monitoring and EOL tester."]],
+  use:[["Connect PCAN","Select channel and baud rate, then Connect. Live values appear on the dashboard."],["Open the EOL tester","Click the EOL Tester button beside Analyze."],["Cell voltage test","Enter the multimeter reading for each cell and the acceptance limit in ± %. Each cell shows Pass / Fail."],["Temperature test","Enter temperature-tester readings for each sensor with ± % limit."],["Pack voltage test","The CAN pack voltage is compared with the sum of cells and with the multimeter reading."],["Current test","Apply 10 current steps from 1 A to the peak current (e.g. 1, 5, 10 … 230 A) and enter the tester reading for each."],["Record instruments","In each tab type the name / model of the instrument used; it is printed in the PDF and CSV."]],
+  analysis:[["Live plots","Plot 1: SOC, pack voltage, current, temperatures and computed capacity. Plot 2: min / max cell voltage and delta on the secondary axis."],["Reference line","Enable and drag the common reference line to read every signal at the same time point."],["ASC analysis","Load a recorded .asc file to analyse it on the same dashboard and plots."]],
+  report:[["Finish all tests","Make sure every tab shows a result."],["Export report","Click Generate Report. A 1-page PDF summary and a detailed CSV are created."],["Archive","Save the files with the pack serial number for traceability."]],
+  reportOut:["Project, software / hardware / bootloader versions, date-time","Pass / Fail for cell, temperature, pack voltage and current tests","Measured vs CAN values with deviation %","Instruments used per test","Detailed CSV of all readings"]},
+
+ {id:"uds-insight-studio", name:"UDS Insight Studio", cat:"ev", tag:"ISO 14229", icon:"chip",
+  tagline:"UDS-on-CAN test software, universal for any ECU and any client per ISO 14229.",
+  desc:"Run UDS diagnostic services, decode responses and produce a signed A4 test report with plots.",
+  specs:[["Protocol","UDS (ISO 14229) on CAN, ISO-TP (ISO 15765-2)"],["Interface","PCAN-USB"],["Configuration","DBC + request / response IDs"],["Report","A4 portrait PDF with QR code"],["Client branding","Client name and logo on report"],["Licence","Per PC, with expiry"]],
+  features:["Universal for any client and ECU, not tied to one OEM","Session control, security access, read / write DID","Read and clear DTCs, routine control, ECU reset, tester present","Positive / negative response decoding with NRC description","Detailed plot analysis with two reference lines","Project info with tester, verified by and approved by","A4 PDF report with title page, header and QR code"],
+  config:[["Enter project information","Client company name and logo, ECU name, tester, verified by and approved by."],["Import DBC","Load the ECU DBC for signal plotting."],["Set diagnostic IDs","Enter request and response CAN IDs (e.g. 0x7E0 / 0x7E8), addressing and timing parameters."],["Choose test services","Select the UDS services and DIDs / DTCs / routines to test."],["Save configuration","Save the config for reuse with the same ECU."]],
+  use:[["Connect PCAN","Select channel and baud rate, then Connect."],["Open a session","Start the default, extended or programming session (0x10)."],["Unlock if required","Run security access (0x27) when the test needs it."],["Run services","Read / write DIDs (0x22 / 0x2E), read / clear DTCs (0x19 / 0x14), routine control (0x31), ECU reset (0x11); tester present (0x3E) keeps the session alive."],["Check responses","Each request shows the response, Pass / Fail and the NRC meaning for negative responses."]],
+  analysis:[["Plot signals","Plot DBC signals during the test."],["Reference lines","Use the 1st and 2nd reference lines to read signal values and delta at chosen moments."]],
+  report:[["Capture plots","Take plot screenshots with reference-line values for the report."],["Generate PDF","Click Generate Report to create the A4 portrait PDF."],["Sign-off","Print and sign, or share the PDF with the verifier and approver."]],
+  reportOut:["Title page with client logo, client name and test title","Header on every page","QR code with basic UDS test information","Service-by-service results with Pass / Fail and NRC","Plot screenshots with flag values at 1st and 2nd reference lines","Tester, verified by, approved by"]},
+
+ {id:"ev-design-studio", name:"EV Design Studio", cat:"ev", tag:"Design & simulation", icon:"chart",
+  tagline:"Design, size and simulate EVs from 2W to truck, with component specifications and detailed PDF reports.",
+  desc:"Size battery, motor, MCU, OBC, DC-DC and thermal systems, simulate drive cycles and compare designs.",
+  needsPcan:false,
+  specs:[["Vehicle classes","2W, 3W, 4W, bus, truck (L, M, N categories)"],["Components","Battery, OBC, DC-DC, charger, MCU, motor, thermal, aux"],["Modes","Drive, regen, reverse, limp-home"],["Load cases","Empty, half, full, overload; with / without driver"],["Report","Detailed PDF with plots and spec tables"],["Licence","Per PC, with expiry; Licence Manager"]],
+  features:["Project inputs saved and reloaded","Component scope identified automatically from vehicle info","Cell chemistry and Ns / Np selection","Previous vs current design comparison","Range optimisation","Live drive simulator with instrument cluster, throttle and gear","Plots with two reference lines, delta and zoom","Min / max / avg / delta tables per signal"],
+  config:[["Project information (Tab 1)","Select vehicle category, GVW and vehicle parameters, client name and logo."],["Component scope (Tab 2)","Components to size are identified automatically; choose one, several or the whole vehicle."],["Battery choices","Select cell chemistry and Ns / Np configuration."],["Save project","Save the project file; load it later to rerun or compare."]],
+  use:[["Run design","Click Simulate. Results appear with previous vs current comparison."],["Check load cases","Review empty, half, full and overload cases, with and without driver."],["Check modes","Review drive, regen, reverse and limp-home performance."],["Optimise range","Adjust parameters or formulas and rerun to compare."],["Live drive simulator","Use throttle and gear sliders; the instrument cluster and plots update live."]],
+  analysis:[["Interactive plots","Zoom ±X / ±Y and use two reference lines to read values and delta."],["Statistics","Min, max, average and delta tables per signal."]],
+  report:[["Design report","Click Generate PDF for the full design report."],["Live session report","Generate a separate report for a live drive-simulator session."]],
+  reportOut:["Title page with client logo","Component sizing and electrical datasheet requirement specs","Performance results per mode and load case","Plots with plot parameters and reference lines","Signal min / max / avg / delta tables"]},
+
+ {id:"can-log-converter", name:"CAN Log Converter", cat:"tools", tag:"Utility", icon:"file",
+  tagline:"Convert BLF, ASC and BUSMASTER LOG files to ASC, BLF or decoded CSV, and merge logs by time.",
+  desc:"Convert and decode CAN logs between tools, with DBC-based CSV export.",
+  needsPcan:false,
+  specs:[["Inputs","BLF, ASC, BUSMASTER .log"],["Outputs","ASC, BLF, CSV"],["Decoding","DBC → physical values in CSV"],["CSV sampling","User-defined interval in ms"],["Merge","Two logs merged by timestamp"],["Licence","Per PC, with expiry"]],
+  features:["BLF ↔ ASC conversion","BUSMASTER .log to ASC / BLF / CSV","CSV with every signal on every row","User-defined CSV time step in ms","Merge two ASC / BLF files by time"],
+  config:[["Load DBC","Needed only for CSV export with decoded signals."],["Set CSV interval","Enter the time step between rows in ms."]],
+  use:[["Select input","Choose the BLF, ASC or LOG file(s)."],["Select output","Pick ASC, BLF or CSV and the output folder."],["Merge (optional)","Select two files to merge by timestamp."],["Convert","Click Convert and watch the progress bar."]],
+  analysis:[["Open the CSV","Use the CSV in Excel, or open ASC files in Li-Ion Battery Insight / EV Diagnosis Studio for plots."]],
+  report:[["Output files","Converted files are written to the output folder with the original name and new extension."]],
+  reportOut:["Converted ASC / BLF / CSV files","Merged log file (when used)"]},
+
+ {id:"voltanexus-suite", name:"VoltaNexus Suite", cat:"tools", tag:"Launcher", icon:"grid",
+  tagline:"One licensed launcher for EV Diagnosis Studio and Li-Ion Battery Insight.",
+  desc:"A single installation and licence that opens both diagnostic applications from one screen.",
+  specs:[["Includes","EV Diagnosis Studio, Li-Ion Battery Insight"],["Licence","One licence for the suite (PC + expiry)"],["Interface","PCAN-USB"],["Start-up","Splash screen, then launcher"]],
+  licenceNote:"The suite holds the only licence; the included applications have no separate licence and open only from the suite.",
+  features:["One installation, one licence","Launch buttons for each application","Licence request form built in"],
+  config:[["Configure each application","Configuration is done inside each application (see their product pages)."]],
+  use:[["Open the suite","Start VoltaNexus Suite; the splash screen and licence check run."],["Choose an application","Click EV Diagnosis Studio or Li-Ion Battery Insight."]],
+  analysis:[["Inside each application","Plots and analysis are provided by the launched application."]],
+  report:[["Inside each application","Reports are generated by the launched application."]],
+  reportOut:["See EV Diagnosis Studio and Li-Ion Battery Insight"]}
+];
+
+/* ---------- UNDER DEVELOPMENT (devices and IC-based products) ---------- */
+const DEVICES = [
+  {name:"USB-CAN Interface", tag:"CAN / CAN-FD", icon:"usb", desc:"PC-to-CAN adapter designed for use with LogicVault NXS software.", feats:["High-speed CAN and CAN-FD","Isolated variant planned","Windows driver"]},
+  {name:"OBD-II Diagnostic Harness", tag:"Harness", icon:"cable", desc:"OBD-II to DB9 and custom pin-out cables for vehicle access.", feats:["Standard and custom pin-outs","Optional termination","Length on request"]},
+  {name:"BMS EOL Test Kit", tag:"Bench kit", icon:"battery", desc:"Interface, harness and software bundle for battery end-of-line testing.", feats:["Bundled with Li-Ion Battery Insight","Harness to your connector","Calibration guidance"]},
+  {name:"CAN Bus Breakout Box", tag:"Accessory", icon:"chip", desc:"Bench breakout for probing and terminating CAN lines.", feats:["Switchable 120 Ω termination","Scope test points","DB9 and terminal blocks"]}
+];
+const ICS = [
+  {name:"CAN / CAN-FD Interface Module", cat:"automotive", tag:"Interface", desc:"Automotive-grade transceiver module for ECUs and BMS.", feats:["CAN and CAN-FD","Low-power standby","Isolated option"]},
+  {name:"MCU Controller Module", cat:"automotive", tag:"Controller", desc:"32-bit microcontroller module for body, BMS and motor-control prototypes.", feats:["Multiple CAN channels","Debug header","Example firmware"]},
+  {name:"Battery Monitor (AFE) Module", cat:"automotive", tag:"BMS", desc:"Cell-monitoring front-end module for Li-ion packs.", feats:["Multi-cell voltage and temperature","Passive balancing","Daisy-chain"]},
+  {name:"Gate Driver Module", cat:"automotive", tag:"Power", desc:"Driver module for inverter and DC-DC development.", feats:["Isolated gate drive","Protection features","Compact footprint"]},
+  {name:"RS-485 / Modbus Module", cat:"industrial", tag:"Interface", desc:"Robust field-bus interface module.", feats:["Isolated and non-isolated","ESD protection","3.3 V / 5 V"]},
+  {name:"Isolated DC-DC Module", cat:"industrial", tag:"Power", desc:"Board-mount isolated power for control and test equipment.", feats:["Wide input range","Isolated output","PCB mount"]},
+  {name:"Industrial I/O Module", cat:"industrial", tag:"I/O", desc:"24 V digital I/O and 4–20 mA interface module.", feats:["24 V digital I/O","4–20 mA","Diagnostics"]},
+  {name:"Sensor Module (Temp / Current / Hall)", cat:"industrial", tag:"Sensing", desc:"Sensor modules for monitoring and control.", feats:["Digital temperature","Hall current","Position sensing"]},
+  {name:"Wi-Fi / BLE Module", cat:"home", tag:"Wireless", desc:"Wireless module for connected appliances.", feats:["Wi-Fi + BLE","On-board antenna","SDK"]},
+  {name:"Zigbee / Thread Module", cat:"home", tag:"Wireless", desc:"Low-power mesh module for smart-home devices.", feats:["Zigbee / Thread","Low sleep current","Compact"]},
+  {name:"Relay Driver Module", cat:"home", tag:"Switching", desc:"Relay and SSR driver module for switching loads.", feats:["Multi-channel","Zero-cross SSR option","Status LEDs"]},
+  {name:"AC-DC Power Module", cat:"home", tag:"Power", desc:"Compact mains-to-DC module for smart switches and hubs.", feats:["Low-power output","PCB mount","Protection"]}
+];
+
+const FAQ = [
+  ["Which CAN hardware works with your software?","Our software works with PEAK PCAN-USB interfaces (PCAN-USB and PCAN-USB FD) with the PEAK driver installed."],
+  ["How does licensing work?","Each licence is locked to one PC (MAC ID) and has an expiry date. If the licence is missing or expired, the software opens a request form that emails "+EMAIL+"."],
+  ["Can the software be configured for my vehicle or ECU?","Yes. Every tool is configured from your DBC file, and the configuration is saved so the DBC is needed only once."],
+  ["Are devices and IC-based products available?","Not yet. They are under development. Use Register interest and we will email you when they launch."],
+  ["Do you offer demos?","Yes. Email us or use the form to book an online demo of any software product."]
+];
+/* ===================================================================== */
+
+const ICONS={
+ car:'<path d="M3 13l2-5h14l2 5v5h-3v-2H6v2H3z"/><circle cx="7" cy="14" r="1"/><circle cx="17" cy="14" r="1"/>',
+ battery:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M7 10v4M11 10v4"/>',
+ chip:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+ file:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+ usb:'<path d="M10 2h4v6h-4zM8 8h8v8a4 4 0 0 1-8 0z"/><path d="M12 20v2"/>',
+ cable:'<path d="M4 6h6v6H4zM14 12h6v6h-6zM10 9c4 0 4 6 4 6"/>'
+};
+const svg=i=>`<svg viewBox="0 0 24 24">${ICONS[i]||ICONS.chip}</svg>`;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cart=[];
+try{cart=JSON.parse(localStorage.getItem('lvEnq')||'[]')}catch(e){}
+
+/* ---------- cards ---------- */
+$('#swGrid').innerHTML=SOFTWARE.map(p=>`<div class="card reveal" data-cat="${p.cat}">
+  <div class="pic">${svg(p.icon)}</div>
+  <div class="top"><h4>${esc(p.name)}</h4><span class="status live">Available</span></div>
+  <div class="meta"><span class="tag">${esc(p.tag)}</span></div>
+  <p>${esc(p.desc)}</p>
+  <div class="actions"><a class="btn" href="#p-${p.id}">Product info</a><button class="btn primary" data-add="${esc(p.name)}">+ Enquire</button></div></div>`).join('');
+
+const devCard=(p,i,type)=>`<div class="card dev reveal" data-cat="${p.cat||''}" data-text="${esc((p.name+' '+p.desc+' '+p.tag).toLowerCase())}">
+  ${type==='dev'?`<div class="pic">${svg(p.icon)}</div>`:''}
+  <div class="top"><h4>${esc(p.name)}</h4><span class="tag">${esc(p.tag)}</span></div>
+  <div class="meta"><span class="status dev">Under development</span></div>
+  <p>${esc(p.desc)}</p>
+  <div class="actions"><button class="btn" data-info="${type}:${i}">Details</button><button class="btn primary" data-add="${esc(p.name)} (interest)">Register interest</button></div></div>`;
+$('#devGrid').innerHTML=DEVICES.map((p,i)=>devCard(p,i,'dev')).join('');
+$('#icGrid').innerHTML=ICS.map((p,i)=>devCard(p,i,'ic')).join('')+'<div class="empty" id="icEmpty" style="display:none">No match found.</div>';
+$('#faq').innerHTML=FAQ.map(([q,a])=>`<div class="qa reveal"><button type="button">${esc(q)}<span>+</span></button><div class="ans">${esc(a)}</div></div>`).join('');
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]'); if(a){addEnq(a.dataset.add);return}
+  const d=e.target.closest('[data-info]'); if(d){const[t,i]=d.dataset.info.split(':');openModal((t==='dev'?DEVICES:ICS)[i])}
+});
+
+/* ---------- filters ---------- */
+let icFilter='all';
+$$('.chips').forEach(g=>g.addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  g.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));
+  if(g.dataset.target==='icGrid'){icFilter=b.dataset.f;filterIC()}
+  else $$('#'+g.dataset.target+' .card').forEach(c=>c.style.display=(b.dataset.f==='all'||c.dataset.cat===b.dataset.f)?'':'none');
+}));
+function filterIC(){
+  const q=$('#icSearch').value.toLowerCase().trim();let n=0;
+  $$('#icGrid .card').forEach(c=>{const ok=(icFilter==='all'||c.dataset.cat===icFilter)&&(!q||c.dataset.text.includes(q));c.style.display=ok?'':'none';if(ok)n++});
+  $('#icEmpty').style.display=n?'none':'';
+}
+$('#icSearch').addEventListener('input',filterIC);
+$$('.ind').forEach(d=>d.addEventListener('click',()=>{document.querySelector(`#ic .chip[data-f="${d.dataset.go}"]`).click();$('#ic').scrollIntoView()}));
+
+/* ---------- modal for under-development items ---------- */
+function openModal(p){
+  $('#mBody').innerHTML=`<span class="status dev">Under development</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+   <ul>${p.feats.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+   <p style="font-size:.88rem;margin-bottom:16px">Planned features; final specifications may change.</p>
+   <button class="btn primary" data-add="${esc(p.name)} (interest)">Register interest</button>`;
+  $('#modal').classList.add('show');
+}
+const closeModal=()=>$('#modal').classList.remove('show');
+$('#mClose').onclick=closeModal;
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-add]'))closeModal()});
+
+/* ---------- PRODUCT INFORMATION SHEET (standard template) ---------- */
+const stepList=arr=>`<ol class="steps">${arr.map(([t,d])=>`<li><b>${esc(t)}</b><p>${esc(d)}</p></li>`).join('')}</ol>`;
+function sheetHTML(p){
+  const pcan=p.needsPcan!==false;
+  const sub=s=>s.replace('{NAME}',p.name.replace(/\s+/g,'')).replace('{EMAIL}',EMAIL);
+  const install=COMMON.install.filter((s,i)=>pcan||i!==0).map(([t,d])=>[t,sub(d)]);
+  const lic=COMMON.licence.map(([t,d])=>[t,sub(d)]);
+  const req=COMMON.requirements.filter(r=>pcan||r[0]!=='CAN interface');
+  const blocks=[
+    ['overview','Overview',`<p class="intro">${esc(p.desc)}</p><ul class="feat">${p.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`],
+    ['requirements','System requirements',`<table class="req">${req.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`],
+    ['installation','Installation',stepList(install)],
+    ['licence','Licence validation',`<div class="flow"><span>Launch</span><i>→</i><span>Splash</span><i>→</i><span>MAC ID + expiry check</span><i>→</i><span>Open app</span></div>${stepList(lic)}<div class="tip">${esc(p.licenceNote||COMMON.licenceTip)}</div>`],
+    ['configuration','Configuration',stepList(p.config)],
+    ['operation','Using the software',stepList(p.use)],
+    ['analysis','Analysis & plots',stepList(p.analysis)],
+    ['report','Report generation',stepList(p.report)+`<p class="intro" style="margin-top:6px"><b>Report contains:</b></p><ul class="feat">${p.reportOut.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`],
+    ['troubleshooting','Troubleshooting',`<div class="trbl">${COMMON.trouble.filter((t,i)=>pcan||i===2||i===3).map(([t,d])=>`<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>`],
+    ['support','Demo & support',`<div class="cta-box"><div><h3>Request a demo or quotation</h3><p style="opacity:.9">Email ${esc(EMAIL)}</p></div><button class="btn" data-add="${esc(p.name)}" data-go-contact>Add to enquiry →</button></div>`]
+  ];
+  return `<div class="ps-hero"><div class="wrap">
+      <div class="crumb">Software › ${esc(p.tag)}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="status live">Available</span><span class="tag">Product information</span></div>
+      <h1>${esc(p.name)}</h1><p>${esc(p.tagline)}</p>
+      <div class="spec">${p.specs.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
+    </div></div>
+    <div class="wrap ps-body">
+      <nav class="toc" id="toc">${blocks.map((b,i)=>`<a href="#" data-sec="s-${b[0]}"><span>${String(i+1).padStart(2,'0')}</span>${b[1]}</a>`).join('')}</nav>
+      <div>${blocks.map((b,i)=>`<div class="blk" id="s-${b[0]}"><h2><span class="num">${i+1}</span>${b[1]}</h2>${b[2]}</div>`).join('')}</div>
+    </div>`;
+}
+let tocObs;
+function openSheet(id){
+  const p=SOFTWARE.find(x=>x.id===id); if(!p)return;
+  $('#psContent').innerHTML=sheetHTML(p);
+  const sh=$('#sheet'); sh.classList.add('show'); sh.scrollTop=0; document.body.classList.add('lock');
+  document.title=p.name+' | LogicVault NXS';
+  $$('#toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById(a.dataset.sec).scrollIntoView({behavior:'smooth'})}));
+  if(tocObs)tocObs.disconnect();
+  tocObs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){
+    $$('#toc a').forEach(a=>a.classList.toggle('on',a.dataset.sec===en.target.id));
+    const on=$('#toc a.on'); if(on&&innerWidth<=960)on.scrollIntoView({block:'nearest',inline:'center'});
+  }}),{root:sh,rootMargin:'-30% 0px -60% 0px'});
+  $$('.blk').forEach(b=>tocObs.observe(b));
+}
+function closeSheet(){
+  $('#sheet').classList.remove('show');document.body.classList.remove('lock');
+  document.title='LogicVault NXS | Diagnostic Software, Devices & IC Modules';
+}
+$('#psClose').onclick=()=>{location.hash='software'};
+$('#psPrint').onclick=()=>{try{window.print()}catch(e){}};
+$('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-go-contact]'))setTimeout(()=>{location.hash='contact'},50)});
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('p-'))openSheet(h.slice(2));
+  else{ if($('#sheet').classList.contains('show')){closeSheet();const t=h&&document.getElementById(h);if(t)t.scrollIntoView()} }
+}
+addEventListener('hashchange',route);
+
+/* ---------- enquiry list ---------- */
+function saveCart(){try{localStorage.setItem('lvEnq',JSON.stringify(cart))}catch(e){}renderCart()}
+function renderCart(){
+  $('#cartCount').textContent=cart.length;
+  $('#enqList').innerHTML=cart.length?cart.map((n,i)=>`<span class="tag" data-rm="${i}">${esc(n)} ✕</span>`).join(''):'<small style="color:var(--muted)">Nothing added yet. Use “+ Enquire” or “Register interest”.</small>';
+}
+function addEnq(n){if(!cart.includes(n)){cart.push(n);saveCart();toast('Added to enquiry: '+n)}else toast('Already in your enquiry list')}
+$('#enqList').addEventListener('click',e=>{const t=e.target.closest('[data-rm]');if(t){cart.splice(+t.dataset.rm,1);saveCart()}});
+$('#cartBtn').onclick=()=>{location.hash='contact'};
+renderCart();
+
+$('#enqForm').addEventListener('submit',e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  const body=`Name: ${f.get('name')}\nCompany: ${f.get('company')}\nEmail: ${f.get('email')}\nEnquiry type: ${f.get('type')}\n\nProducts:\n${cart.length?cart.map(c=>'- '+c).join('\n'):'-'}\n\nMessage:\n${f.get('msg')}`;
+  location.href=`mailto:${EMAIL}?subject=${encodeURIComponent('Enquiry - '+f.get('type')+' - '+f.get('name'))}&body=${encodeURIComponent(body)}`;
+  toast('Opening your email app… If nothing opens, email '+EMAIL);
+});
+$('#copyMail').onclick=async()=>{try{await navigator.clipboard.writeText(EMAIL);toast('Email address copied')}catch(e){toast(EMAIL)}};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
+$('#faq').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.parentElement.classList.toggle('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();if($('#sheet').classList.contains('show'))location.hash='software'}});
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+try{const s=localStorage.getItem('lvTheme');if(s)root.dataset.theme=s}catch(e){}
+const setIcon=()=>{$('#theme').textContent=root.dataset.theme==='dark'?'☀':'☾'};setIcon();
+$('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';setIcon();try{localStorage.setItem('lvTheme',root.dataset.theme)}catch(e){}};
+
+/* ---------- nav ---------- */
+$('#burger').onclick=()=>$('#links').classList.toggle('open');
+$$('#links a').forEach(a=>a.addEventListener('click',()=>$('#links').classList.remove('open')));
+const secs=$$('section[id]');
+addEventListener('scroll',()=>{
+  $('#hdr').classList.toggle('scrolled',scrollY>20);
+  $('#toTop').classList.toggle('show',scrollY>600);
+  let cur='home';secs.forEach(s=>{if(scrollY>=s.offsetTop-120)cur=s.id});
+  $$('#links a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+},{passive:true});
+$('#toTop').onclick=()=>scrollTo({top:0});
+$('#yr').textContent=new Date().getFullYear();
+
+/* ---------- reveal + counters ---------- */
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.1});
+$$('.reveal').forEach(el=>io.observe(el));
+const co=new IntersectionObserver(es=>es.forEach(en=>{
+  if(!en.isIntersecting)return;const el=en.target,end=+el.dataset.count;let t0=null;
+  const step=ts=>{t0=t0||ts;const p=Math.min((ts-t0)/1400,1);el.textContent=Math.round(end*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);co.unobserve(el);
+}));
+$$('[data-count]').forEach(el=>co.observe(el));
+
+/* ---------- typed words ---------- */
+const words=['and batteries.','and ECUs (UDS).','and EV design.','and test benches.'];let wi=0,ci=0,del=false;
+const typeEl=$('#typed');
+(function type(){const w=words[wi];typeEl.textContent=w.slice(0,ci);
+  if(!del&&ci<w.length)ci++;else if(del&&ci>0)ci--;else if(!del){del=true;return setTimeout(type,1500)}else{del=false;wi=(wi+1)%words.length}
+  setTimeout(type,del?40:85)})();
+
+/* ---------- live CAN console ---------- */
+const log=$('#canlog'),lines=[];let soc=82;
+setInterval(()=>{
+  if(document.hidden)return;
+  const ids=['0x18FF50E5','0x0CF00400','0x18FEF100','0x7E8','0x18FF20F3'];
+  const id=ids[Math.floor(Math.random()*ids.length)];
+  const data=Array.from({length:8},()=>Math.floor(Math.random()*256).toString(16).padStart(2,'0').toUpperCase()).join(' ');
+  const t=(performance.now()/1000).toFixed(3);
+  let tail='<span class="ok">OK</span>';
+  if(id==='0x7E8')tail='<span class="ok">UDS 62 F1 90</span>';else if(Math.random()<.06)tail='<span class="w">WARN</span>';
+  lines.push(`${t.padStart(8)} <span class="id">${id.padEnd(10)}</span> ${data} ${tail}`);
+  if(lines.length>13)lines.shift();log.innerHTML=lines.join('\n');
+  soc=Math.max(20,soc-Math.random()*.05);
+  $('#gSoc').textContent=soc.toFixed(1)+'%';
+  $('#gV').textContent=(330+soc*.32+Math.random()).toFixed(1)+' V';
+  $('#gT').textContent=(30+Math.random()*2).toFixed(1)+' °C';
+},380);
+
+/* ---------- circuit background ---------- */
+const cv=$('#circuit'),cx=cv.getContext('2d');let W,H,traces=[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;traces=[];
+  for(let i=0;i<Math.min(40,W/30);i++){const pts=[[Math.random()*W,Math.random()*H]];
+    for(let j=0;j<4;j++){const[x,y]=pts[pts.length-1];pts.push(j%2?[x,y+(Math.random()-.5)*200]:[x+(Math.random()-.5)*260,y])}
+    traces.push({pts,p:Math.random(),s:.002+Math.random()*.004})}}
+function draw(){
+  if(!document.hidden&&!$('#sheet').classList.contains('show')){
+  cx.clearRect(0,0,W,H);
+  traces.forEach(t=>{cx.strokeStyle='rgba(124,140,255,.18)';cx.lineWidth=1;cx.beginPath();
+    t.pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke();
+    t.p=(t.p+t.s)%1;const seg=t.p*(t.pts.length-1),k=Math.floor(seg),f=seg-k,a=t.pts[k],b=t.pts[k+1];
+    cx.fillStyle='#4fd1e8';cx.beginPath();cx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2,0,7);cx.fill()});}
+  if(!reduce)requestAnimationFrame(draw)}
+addEventListener('resize',size);size();draw();
+
+route();
+}
+</script>
+</body>
+</html>
