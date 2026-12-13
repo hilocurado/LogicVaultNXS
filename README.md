@@ -1,6 +1,7 @@
 # LogicVault NXS – Website
 
 Static website (HTML/CSS/JS, no build step) for GitHub Pages. Works on phones, tablets and PCs.
+Opens in the bright theme; visitors can switch to dark with the moon button.
 
 ## Files
 - `index.html`: the whole site
@@ -11,6 +12,8 @@ Static website (HTML/CSS/JS, no build step) for GitHub Pages. Works on phones, t
 ## Edit content
 Open `index.html` and find the block marked `EDIT YOUR DATA HERE`:
 - `EMAIL`: contact email (info@logicvault.in)
+- `DOWNLOADS`: one link per product. Software buttons say **Download trial**, devices and IC products say **Datasheet**.
+  Paste the link between the quotes, e.g. a GitHub Releases URL. While a link is empty the button shows "coming soon".
 - `COMMON`: system requirements, installation steps, licence-validation steps and troubleshooting shared by every software product
 - `SOFTWARE`: one object per product, using the PRODUCT TEMPLATE
   (overview, specs, features, configuration, use, analysis, report steps, report contents)
@@ -19,7 +22,7 @@ Open `index.html` and find the block marked `EDIT YOUR DATA HERE`:
 
 ### Add a new software product
 Copy one object in `SOFTWARE`, give it a new `id`, and fill in its fields. Its product information page
-is generated automatically at `index.html#p-<id>` with the same 10 standard sections:
+is generated automatically (also add its name to `DOWNLOADS`; it appears in the enquiry form list automatically) at `index.html#p-<id>` with the same 10 standard sections:
 Overview → System requirements → Installation → Licence validation → Configuration →
 Using the software → Analysis & plots → Report generation → Troubleshooting → Demo & support.
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,7 +17,7 @@
 }
 [data-theme="light"]{
   --bg:#f4f6fb; --bg2:#ffffff; --card:#ffffff; --line:#dce2ee; --text:#0b1433; --muted:#55627a;
-  --accent:#0891b2; --shadow:0 10px 30px rgba(15,23,42,.08);
+  --accent:#0891b2; --ok:#059669; --warn:#b45309; --shadow:0 10px 30px rgba(15,23,42,.08);
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
@@ -176,6 +176,28 @@ footer{border-top:1px solid var(--line);padding:40px 0 30px;background:var(--bg2
 .foot a:hover{color:var(--accent)}
 .copy{margin-top:30px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:.86rem;flex-wrap:wrap;gap:10px}
 
+/* multi-select dropdown */
+.ms{position:relative}
+.ms-btn{width:100%;min-height:46px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:16px Inter,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;text-align:left}
+.ms-btn:focus-visible,.ms.open .ms-btn{outline:none;border-color:var(--accent)}
+.ms-car{color:var(--muted);transition:transform .2s;flex:none}
+.ms.open .ms-car{transform:rotate(180deg)}
+.ms-panel{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.25);overflow:hidden}
+.ms.open .ms-panel{display:block}
+.ms-tools{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ms-tools input{flex:1 1 160px;padding:9px 12px}
+.ms-tools button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:0 12px;min-height:40px;cursor:pointer;font:500 .85rem Inter,sans-serif}
+.ms-list{max-height:300px;overflow-y:auto;padding:6px 0;overscroll-behavior:contain}
+.ms-grp{padding:10px 14px 4px;font-size:.75rem;font-weight:600;color:var(--accent)}
+.ms-opt{display:flex;gap:10px;align-items:center;padding:9px 14px;cursor:pointer;font-size:.93rem;min-height:42px;margin:0;color:var(--text)}
+.ms-opt:hover{background:var(--bg)}
+.ms-opt input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.ms-opt small{margin-left:auto;color:var(--muted);font-size:.74rem;white-space:nowrap}
+.ms-foot{padding:10px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+.ms-foot .btn{min-height:40px;padding:6px 20px}
+.enq-list{margin-top:8px}
+.dl-note{font-size:.78rem;color:var(--muted)}
+
 /* modal + toast */
 .modal{position:fixed;inset:0;background:rgba(3,6,20,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
 .modal.show{display:flex}
@@ -312,7 +334,6 @@ ol.steps p{color:var(--muted);font-size:.93rem}
     </nav>
     <div class="nav-right">
       <button class="icon-btn" id="theme" title="Light / dark" aria-label="Toggle light or dark theme">☀</button>
-      <button class="icon-btn" id="cartBtn" title="Enquiry list" aria-label="Enquiry list">✉<span class="badge" id="cartCount">0</span></button>
       <button class="icon-btn burger" id="burger" aria-label="Menu">☰</button>
     </div>
   </div>
@@ -331,7 +352,7 @@ ol.steps p{color:var(--muted);font-size:.93rem}
         <a href="#contact" class="btn">Request a demo</a>
       </div>
       <div class="stats">
-        <div class="stat"><b data-count="6">0</b><small>Software tools</small></div>
+        <div class="stat"><b data-count="6" id="swCount">0</b><small>Software tools</small></div>
         <div class="stat"><b data-count="100">0</b><small>Cells per BMS test</small></div>
         <div class="stat"><b data-count="16">0</b><small>Live plots (4×4)</small></div>
         <div class="stat"><b data-count="3">0</b><small>Industry segments</small></div>
@@ -384,7 +405,7 @@ ol.steps p{color:var(--muted);font-size:.93rem}
     <div class="sec-head reveal">
       <span class="tag">Software</span>
       <h2>Diagnostic software suite</h2>
-      <p>Open <b>Product info</b> for the full guide: installation, licence validation, configuration, use and report generation.</p>
+      <p>Download a free trial, or open <b>Product info</b> for the full guide: installation, licence validation, configuration, use and report generation.</p>
     </div>
     <div class="toolbar">
       <div class="chips" data-target="swGrid">
@@ -404,7 +425,7 @@ ol.steps p{color:var(--muted);font-size:.93rem}
       <span class="tag">Hardware</span>
       <h2>Diagnosis devices</h2>
     </div>
-    <div class="notice reveal"><span>⚙</span><div><b>Under development.</b> These devices are not yet available for order. Tap <b>Register interest</b> and we will email you when they launch.</div></div>
+    <div class="notice reveal"><span>⚙</span><div><b>Under development.</b> These devices are not yet available for order. Datasheets will be downloadable here; to be informed at launch, select them in the enquiry form.</div></div>
     <div class="grid" id="devGrid"></div>
   </div>
 </section>
@@ -415,7 +436,7 @@ ol.steps p{color:var(--muted);font-size:.93rem}
       <span class="tag">IC-based products</span>
       <h2>IC modules by application</h2>
     </div>
-    <div class="notice reveal"><span>⚙</span><div><b>Under development.</b> Our IC-based product range is being prepared. Register interest to hear about availability.</div></div>
+    <div class="notice reveal"><span>⚙</span><div><b>Under development.</b> Our IC-based product range is being prepared. Select modules in the enquiry form to hear about availability.</div></div>
     <div class="toolbar">
       <div class="chips" data-target="icGrid">
         <button class="chip on" data-f="all">All</button>
@@ -491,7 +512,7 @@ ol.steps p{color:var(--muted);font-size:.93rem}
     <div class="sec-head reveal">
       <span class="tag">Contact</span>
       <h2>Request a demo, quote or licence</h2>
-      <p>The form opens your email app with everything filled in.</p>
+      <p>Choose one or more products in the form; it opens your email app with everything filled in.</p>
     </div>
     <div class="contact">
       <div class="mailcard reveal">
@@ -507,7 +528,16 @@ ol.steps p{color:var(--muted);font-size:.93rem}
         <div class="full"><label for="fMail">Your email *</label><input id="fMail" required type="email" name="email"></div>
         <div class="full"><label for="fType">Enquiry type</label>
           <select id="fType" name="type"><option>Software demo</option><option>Software quotation</option><option>Licence request / renewal</option><option>Interest in devices (under development)</option><option>Interest in IC-based products (under development)</option><option>Other</option></select></div>
-        <div class="full"><label>Products selected (tap to remove)</label><div class="enq-list" id="enqList"></div></div>
+        <div class="full"><label id="msLbl">Products of interest (select one or more)</label>
+          <div class="ms" id="ms">
+            <button type="button" class="ms-btn" id="msBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="msLbl"><span id="msTxt">Select products…</span><span class="ms-car">▾</span></button>
+            <div class="ms-panel" id="msPanel" role="listbox" aria-multiselectable="true">
+              <div class="ms-tools"><input type="search" id="msSearch" placeholder="Search products…" aria-label="Search products"><button type="button" id="msAll">Select all</button><button type="button" id="msNone">Clear</button></div>
+              <div class="ms-list" id="msList"></div>
+              <div class="ms-foot"><button type="button" class="btn primary" id="msDone">Done</button></div>
+            </div>
+          </div>
+          <div class="enq-list" id="enqList"></div></div>
         <div class="full"><label for="fMsg">Message</label><textarea id="fMsg" name="msg" rows="4"></textarea></div>
         <div class="full"><button class="btn primary" type="submit" style="width:100%">Send enquiry →</button></div>
       </form>
@@ -552,6 +582,40 @@ ol.steps p{color:var(--muted);font-size:.93rem}
    EDIT YOUR DATA HERE
    ===================================================================== */
 const EMAIL = "info@logicvault.in";
+
+/* ---------- DOWNLOAD LINKS ----------
+   Paste each link between the quotes, e.g. a GitHub Releases URL:
+   "https://github.com/<user>/<repo>/releases/download/v1.0/EV_Diagnosis_Studio_Trial.zip"
+   Empty "" = button shows "link coming soon".                                  */
+const DOWNLOADS = {
+  /* Software: trial versions */
+  "EV Diagnosis Studio": "",
+  "Li-Ion Battery Insight": "",
+  "Battery Lifecycle Studio": "",
+  "UDS Insight Studio": "",
+  "EV Design Studio": "",
+  "EV Reporting Studio": "",
+  "CAN Log Converter": "",
+  "VoltaNexus Suite": "",
+  /* Devices: datasheets */
+  "USB-CAN Interface": "",
+  "OBD-II Diagnostic Harness": "",
+  "BMS EOL Test Kit": "",
+  "CAN Bus Breakout Box": "",
+  /* IC-based products: datasheets */
+  "CAN / CAN-FD Interface Module": "",
+  "MCU Controller Module": "",
+  "Battery Monitor (AFE) Module": "",
+  "Gate Driver Module": "",
+  "RS-485 / Modbus Module": "",
+  "Isolated DC-DC Module": "",
+  "Industrial I/O Module": "",
+  "Sensor Module (Temp / Current / Hall)": "",
+  "Wi-Fi / BLE Module": "",
+  "Zigbee / Thread Module": "",
+  "Relay Driver Module": "",
+  "AC-DC Power Module": ""
+};
 
 /* ---------- COMMON TEXT USED BY EVERY SOFTWARE PRODUCT ---------- */
 const COMMON = {
@@ -609,7 +673,7 @@ const SOFTWARE = [
   tagline:"Battery monitoring and BMS end-of-line tester for packs up to 100 cells and 10 temperature sensors.",
   desc:"Live battery dashboard plus an end-of-line tester that cross-checks CAN values against measuring instruments.",
   specs:[["Cells","Up to 100 (add beyond 12 with +)"],["Temperature sensors","Up to 10"],["Interface","PCAN-USB"],["Configuration","DBC → saved config"],["Reports","1-page PDF + detailed CSV"],["Logging","CSV (10 ms – 1 s) and ASC"]],
-  features:["Live dashboard with SOC, current, pack voltage, min / max cell and temperature","Two plots with primary and secondary axes and computed capacity","Draggable reference line with per-plot value flags","EOL cell-voltage test against multimeter with ± % limits","Temperature test against a temperature tester","Pack voltage: CAN vs cell sum vs multimeter","Current test: 10 samples from 1 A to peak against the tester","Instrument name recorded per test for traceability"],
+  features:["Live dashboard with SOC, current, pack voltage, min / max cell and temperature","Two plots with primary and secondary axes and computed capacity","Draggable reference line with per-plot value flags","EOL cell-voltage test against multimeter with ± % limits","Temperature test against a temperature tester","Pack voltage: CAN vs cell sum vs multimeter","Current test: 10 samples from 1 A to peak against the tester","Instrument name recorded per test for traceability","Includes Battery Lifecycle Studio and log converter modules"],
   config:[["Enter project information","Project name, software, hardware and bootloader versions. Date and time are filled automatically and cannot be edited."],["Import DBC","Load the BMS DBC file."],["Map signals","Map cell voltages, min / max cell, pack voltage, pack current, SOC, temperature sensors, min / max temperature and software version (major, minor, micro, nano)."],["Set cell and sensor count","Set the number of cells (use + beyond 12) and temperature sensors."],["Save configuration","Save the config file; the DBC is not required again. One config file is shared by monitoring and EOL tester."]],
   use:[["Connect PCAN","Select channel and baud rate, then Connect. Live values appear on the dashboard."],["Open the EOL tester","Click the EOL Tester button beside Analyze."],["Cell voltage test","Enter the multimeter reading for each cell and the acceptance limit in ± %. Each cell shows Pass / Fail."],["Temperature test","Enter temperature-tester readings for each sensor with ± % limit."],["Pack voltage test","The CAN pack voltage is compared with the sum of cells and with the multimeter reading."],["Current test","Apply 10 current steps from 1 A to the peak current (e.g. 1, 5, 10 … 230 A) and enter the tester reading for each."],["Record instruments","In each tab type the name / model of the instrument used; it is printed in the PDF and CSV."]],
   analysis:[["Live plots","Plot 1: SOC, pack voltage, current, temperatures and computed capacity. Plot 2: min / max cell voltage and delta on the secondary axis."],["Reference line","Enable and drag the common reference line to read every signal at the same time point."],["ASC analysis","Load a recorded .asc file to analyse it on the same dashboard and plots."]],
@@ -661,7 +725,31 @@ const SOFTWARE = [
   use:[["Open the suite","Start VoltaNexus Suite; the splash screen and licence check run."],["Choose an application","Click EV Diagnosis Studio or Li-Ion Battery Insight."]],
   analysis:[["Inside each application","Plots and analysis are provided by the launched application."]],
   report:[["Inside each application","Reports are generated by the launched application."]],
-  reportOut:["See EV Diagnosis Studio and Li-Ion Battery Insight"]}
+  reportOut:["See EV Diagnosis Studio and Li-Ion Battery Insight"]},
+
+ {id:"battery-lifecycle-studio", name:"Battery Lifecycle Studio", cat:"battery", tag:"Cycle-life testing", icon:"cycle",
+  tagline:"Battery cycle-life analysis: SoH, capacity degradation, energy retention and Ah / kWh loss across cycles.",
+  desc:"Analyse cycle-life test logs folder by folder, track SoH and energy loss, and report with temperature analysis.",
+  needsPcan:false,
+  specs:[["Input","Cycle folders with Charge / Discharge .ASC logs"],["Metrics","SoH, capacity, energy retention, Ah / kWh loss"],["Analysis","Incremental: only new cycle folders"],["Outputs","Excel cycle-wise dashboard + PDF report"],["Configuration","One config file, any project"],["Availability","Stand-alone or module of Li-Ion Battery Insight"]],
+  features:["Master repository of “Cycle x” folders, each with Charge and Discharge sub-folders","Incremental analysis: only folders not yet analysed are processed","Capacity degradation vs SoH and SoH loss vs cycles","Energy retention and kWh / Ah loss per cycle","Temperature analysis per cycle","Excel summary dashboard, cycle-wise","PDF report with plots"],
+  config:[["Project details","Enter project and battery details (File → Project details)."],["Import DBC","Import the BMS DBC and map current, voltage, SOC and temperature signals."],["Set repository","Select the master repository folder that holds the “Cycle x” folders."],["Save configuration","Save the common config file; the same file is used by all modules."]],
+  use:[["Add new cycles","Copy new “Cycle x” folders (Charge / Discharge .ASC logs) into the repository."],["Analyse","Choose Module → Analyze. Only new cycle folders are processed; earlier results are kept."],["Review dashboard","Check cycle-wise capacity, SoH, energy and temperature results."]],
+  analysis:[["Trend plots","Capacity vs SoH, SoH loss vs cycles, energy retention, Ah / kWh loss."],["Temperature","Min / max / average temperature per charge and discharge."]],
+  report:[["Excel dashboard","Export the cycle-wise Excel summary."],["PDF report","Generate the PDF with trend plots and temperature analysis."]],
+  reportOut:["Cycle-wise summary table","SoH and capacity trend plots","Energy retention and Ah / kWh loss","Temperature analysis","Project and battery details"]},
+
+ {id:"ev-reporting-studio", name:"EV Reporting Studio", cat:"ev", tag:"Validation & reporting", icon:"report",
+  tagline:"Validation plans and test reports for battery-only or whole-vehicle projects, against customer requirements.",
+  desc:"Build validation plans from customer requirements, record results with evidence, track issues by software version and publish signed PDF reports.",
+  needsPcan:false,
+  specs:[["Scope","Battery only or whole vehicle"],["Plans","Customer requirements, functional, FHD, homologation / certification"],["Version control","SW / HW versions, repository per SW version"],["Issues","Failed tests raised to responsible teams"],["Report","A4 portrait PDF: all / pass / fail / combined / selected"],["Licence","Per PC, with expiry"]],
+  features:["Project dashboard; opening a project shows its summary immediately","Excel-based plans: customer requirements, functional, FHD, homologation / certification","Every test has scope, objective and acceptance criteria","Tests can be added, edited or removed at any time","Observation per evidence photo","Repository per software version","Failed tests raised to D&D, Software, CoC or other teams","Prepared / verified / approved sign-off"],
+  config:[["Create project","Choose battery-only or whole-vehicle and enter project details."],["Map DBC","Import the DBC and map signals; the mapping is saved as a .cfg file."],["Load plans","Import or create the Excel plan sheets: customer requirements, functional, FHD, homologation / certification, SW / HW version control, issue report."],["Master folder","All project files are kept in the master folder referenced by the .cfg."]],
+  use:[["Select SW version","Pick the software / hardware version under test; a repository is kept per version."],["Execute tests","For each test record the observation, attach evidence photos and set Pass / Fail."],["Raise issues","Assign failed tests to D&D, Software, CoC or another team in the issue report."],["Track on dashboard","The dashboard shows pass / fail / pending status for the project."]],
+  analysis:[["Dashboard","Overall and per-category status, open issues and progress by version."],["Conclusions","Each conclusion is based on acceptance criteria, scope, objective and observation."]],
+  report:[["Choose content","All tests, pass only, fail only, combined, or specific tests."],["Generate PDF","Create the A4 portrait report."],["Sign-off","Add prepared by, verified by and approved by."]],
+  reportOut:["Project and version details","Test scope, objective, acceptance criteria","Observations with evidence photos","Pass / fail conclusions","Issue list with responsible team","Sign-off block"]}
 ];
 
 /* ---------- UNDER DEVELOPMENT (devices and IC-based products) ---------- */
@@ -690,7 +778,8 @@ const FAQ = [
   ["Which CAN hardware works with your software?","Our software works with PEAK PCAN-USB interfaces (PCAN-USB and PCAN-USB FD) with the PEAK driver installed."],
   ["How does licensing work?","Each licence is locked to one PC (MAC ID) and has an expiry date. If the licence is missing or expired, the software opens a request form that emails "+EMAIL+"."],
   ["Can the software be configured for my vehicle or ECU?","Yes. Every tool is configured from your DBC file, and the configuration is saved so the DBC is needed only once."],
-  ["Are devices and IC-based products available?","Not yet. They are under development. Use Register interest and we will email you when they launch."],
+  ["How do I get a trial version?","Click Download trial on any software product. Run the trial, then request a full licence from inside the application or by email to "+EMAIL+"."],
+  ["Are devices and IC-based products available?","Not yet. They are under development. Select them in the enquiry form and we will email you when they launch."],
   ["Do you offer demos?","Yes. Email us or use the form to book an online demo of any software product."]
 ];
 /* ===================================================================== */
@@ -703,13 +792,21 @@ const ICONS={
  file:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
  usb:'<path d="M10 2h4v6h-4zM8 8h8v8a4 4 0 0 1-8 0z"/><path d="M12 20v2"/>',
- cable:'<path d="M4 6h6v6H4zM14 12h6v6h-6zM10 9c4 0 4 6 4 6"/>'
+ cable:'<path d="M4 6h6v6H4zM14 12h6v6h-6zM10 9c4 0 4 6 4 6"/>',
+ cycle:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/><rect x="9" y="9" width="6" height="7" rx="1"/>',
+ report:'<path d="M6 2h9l5 5v15H6z"/><path d="M9 17v-3M12 17v-6M15 17v-4"/>'
 };
 const svg=i=>`<svg viewBox="0 0 24 24">${ICONS[i]||ICONS.chip}</svg>`;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let cart=[];
-try{cart=JSON.parse(localStorage.getItem('lvEnq')||'[]')}catch(e){}
+
+/* ---------- download buttons ---------- */
+const dlBtn=(name,label,cls='btn primary')=>{
+  const link=(DOWNLOADS[name]||'').trim();
+  return link
+    ?`<a class="${cls}" href="${esc(link)}" target="_blank" rel="noopener">⬇ ${label}</a>`
+    :`<a class="${cls}" href="#" data-soon="${esc(name)}">⬇ ${label}</a>`;
+};
 
 /* ---------- cards ---------- */
 $('#swGrid').innerHTML=SOFTWARE.map(p=>`<div class="card reveal" data-cat="${p.cat}">
@@ -717,20 +814,22 @@ $('#swGrid').innerHTML=SOFTWARE.map(p=>`<div class="card reveal" data-cat="${p.c
   <div class="top"><h4>${esc(p.name)}</h4><span class="status live">Available</span></div>
   <div class="meta"><span class="tag">${esc(p.tag)}</span></div>
   <p>${esc(p.desc)}</p>
-  <div class="actions"><a class="btn" href="#p-${p.id}">Product info</a><button class="btn primary" data-add="${esc(p.name)}">+ Enquire</button></div></div>`).join('');
+  <div class="actions"><a class="btn" href="#p-${p.id}">Product info</a>${dlBtn(p.name,'Download trial')}</div></div>`).join('');
+$('#swCount').dataset.count=SOFTWARE.length;
 
 const devCard=(p,i,type)=>`<div class="card dev reveal" data-cat="${p.cat||''}" data-text="${esc((p.name+' '+p.desc+' '+p.tag).toLowerCase())}">
   ${type==='dev'?`<div class="pic">${svg(p.icon)}</div>`:''}
   <div class="top"><h4>${esc(p.name)}</h4><span class="tag">${esc(p.tag)}</span></div>
   <div class="meta"><span class="status dev">Under development</span></div>
   <p>${esc(p.desc)}</p>
-  <div class="actions"><button class="btn" data-info="${type}:${i}">Details</button><button class="btn primary" data-add="${esc(p.name)} (interest)">Register interest</button></div></div>`;
+  <div class="actions"><button class="btn" data-info="${type}:${i}">Details</button>${dlBtn(p.name,'Datasheet')}</div></div>`;
 $('#devGrid').innerHTML=DEVICES.map((p,i)=>devCard(p,i,'dev')).join('');
 $('#icGrid').innerHTML=ICS.map((p,i)=>devCard(p,i,'ic')).join('')+'<div class="empty" id="icEmpty" style="display:none">No match found.</div>';
 $('#faq').innerHTML=FAQ.map(([q,a])=>`<div class="qa reveal"><button type="button">${esc(q)}<span>+</span></button><div class="ans">${esc(a)}</div></div>`).join('');
 
 document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-add]'); if(a){addEnq(a.dataset.add);return}
+  const s=e.target.closest('[data-soon]'); if(s){e.preventDefault();toast('Download link for '+s.dataset.soon+' coming soon. Email '+EMAIL+' meanwhile.');return}
+  const q=e.target.closest('[data-enq]'); if(q){e.preventDefault();preselect(q.dataset.enq);return}
   const d=e.target.closest('[data-info]'); if(d){const[t,i]=d.dataset.info.split(':');openModal((t==='dev'?DEVICES:ICS)[i])}
 });
 
@@ -755,12 +854,12 @@ function openModal(p){
   $('#mBody').innerHTML=`<span class="status dev">Under development</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
    <ul>${p.feats.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
    <p style="font-size:.88rem;margin-bottom:16px">Planned features; final specifications may change.</p>
-   <button class="btn primary" data-add="${esc(p.name)} (interest)">Register interest</button>`;
+   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">${dlBtn(p.name,'Datasheet','btn')}<button class="btn primary" data-enq="${esc(p.name)}">Enquire about this</button></div>`;
   $('#modal').classList.add('show');
 }
 const closeModal=()=>$('#modal').classList.remove('show');
 $('#mClose').onclick=closeModal;
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-add]'))closeModal()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-enq]'))closeModal()});
 
 /* ---------- PRODUCT INFORMATION SHEET (standard template) ---------- */
 const stepList=arr=>`<ol class="steps">${arr.map(([t,d])=>`<li><b>${esc(t)}</b><p>${esc(d)}</p></li>`).join('')}</ol>`;
@@ -768,24 +867,26 @@ function sheetHTML(p){
   const pcan=p.needsPcan!==false;
   const sub=s=>s.replace('{NAME}',p.name.replace(/\s+/g,'')).replace('{EMAIL}',EMAIL);
   const install=COMMON.install.filter((s,i)=>pcan||i!==0).map(([t,d])=>[t,sub(d)]);
-  const lic=COMMON.licence.map(([t,d])=>[t,sub(d)]);
+  const lic=(p.licence||COMMON.licence).map(([t,d])=>[t,sub(d)]);
+  const flow=p.licence?['Launch','Splash','Device ID check online','Licensed apps']:['Launch','Splash','MAC ID + expiry check','Open app'];
   const req=COMMON.requirements.filter(r=>pcan||r[0]!=='CAN interface');
   const blocks=[
     ['overview','Overview',`<p class="intro">${esc(p.desc)}</p><ul class="feat">${p.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`],
     ['requirements','System requirements',`<table class="req">${req.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`],
     ['installation','Installation',stepList(install)],
-    ['licence','Licence validation',`<div class="flow"><span>Launch</span><i>→</i><span>Splash</span><i>→</i><span>MAC ID + expiry check</span><i>→</i><span>Open app</span></div>${stepList(lic)}<div class="tip">${esc(p.licenceNote||COMMON.licenceTip)}</div>`],
+    ['licence','Licence validation',`<div class="flow">${flow.map(f=>`<span>${f}</span>`).join('<i>→</i>')}</div>${stepList(lic)}<div class="tip">${esc(p.licenceNote||COMMON.licenceTip)}</div>`],
     ['configuration','Configuration',stepList(p.config)],
     ['operation','Using the software',stepList(p.use)],
     ['analysis','Analysis & plots',stepList(p.analysis)],
     ['report','Report generation',stepList(p.report)+`<p class="intro" style="margin-top:6px"><b>Report contains:</b></p><ul class="feat">${p.reportOut.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`],
     ['troubleshooting','Troubleshooting',`<div class="trbl">${COMMON.trouble.filter((t,i)=>pcan||i===2||i===3).map(([t,d])=>`<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div>`],
-    ['support','Demo & support',`<div class="cta-box"><div><h3>Request a demo or quotation</h3><p style="opacity:.9">Email ${esc(EMAIL)}</p></div><button class="btn" data-add="${esc(p.name)}" data-go-contact>Add to enquiry →</button></div>`]
+    ['support','Trial & support',`<div class="cta-box"><div><h3>Try ${esc(p.name)}</h3><p style="opacity:.9">Download the trial, or email ${esc(EMAIL)} for a demo or quotation.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${dlBtn(p.name,'Download trial','btn')}<a class="btn" href="#contact" data-enq="${esc(p.name)}">Send enquiry</a></div></div>`]
   ];
   return `<div class="ps-hero"><div class="wrap">
       <div class="crumb">Software › ${esc(p.tag)}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="status live">Available</span><span class="tag">Product information</span></div>
       <h1>${esc(p.name)}</h1><p>${esc(p.tagline)}</p>
+      <div class="ctas" style="margin-top:18px">${dlBtn(p.name,'Download trial')}<a class="btn" href="#contact" data-enq="${esc(p.name)}">Send enquiry</a></div>
       <div class="spec">${p.specs.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
     </div></div>
     <div class="wrap ps-body">
@@ -813,7 +914,6 @@ function closeSheet(){
 }
 $('#psClose').onclick=()=>{location.hash='software'};
 $('#psPrint').onclick=()=>{try{window.print()}catch(e){}};
-$('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-go-contact]'))setTimeout(()=>{location.hash='contact'},50)});
 function route(){
   const h=location.hash.slice(1);
   if(h.startsWith('p-'))openSheet(h.slice(2));
@@ -821,20 +921,39 @@ function route(){
 }
 addEventListener('hashchange',route);
 
-/* ---------- enquiry list ---------- */
-function saveCart(){try{localStorage.setItem('lvEnq',JSON.stringify(cart))}catch(e){}renderCart()}
-function renderCart(){
-  $('#cartCount').textContent=cart.length;
-  $('#enqList').innerHTML=cart.length?cart.map((n,i)=>`<span class="tag" data-rm="${i}">${esc(n)} ✕</span>`).join(''):'<small style="color:var(--muted)">Nothing added yet. Use “+ Enquire” or “Register interest”.</small>';
+/* ---------- enquiry form: multi-select product dropdown ---------- */
+const GROUPS=[['Software',SOFTWARE.map(p=>p.name),'Trial available'],['Diagnosis devices',DEVICES.map(p=>p.name),'In development'],['IC-based products',ICS.map(p=>p.name),'In development']];
+const ms=$('#ms'),msList=$('#msList');
+msList.innerHTML=GROUPS.map(([g,names,note])=>`<div class="ms-grp">${g}</div>`+names.map(n=>`<label class="ms-opt" data-n="${esc(n.toLowerCase())}"><input type="checkbox" value="${esc(n)}"><span>${esc(n)}</span><small>${note}</small></label>`).join('')).join('');
+const boxes=()=>$$('#msList input');
+const chosen=()=>boxes().filter(b=>b.checked).map(b=>b.value);
+function msRender(){
+  const c=chosen();
+  $('#msTxt').textContent=c.length?(c.length===1?c[0]:c.length+' products selected'):'Select products…';
+  $('#enqList').innerHTML=c.map(n=>`<span class="tag" data-rm="${esc(n)}">${esc(n)} ✕</span>`).join('');
 }
-function addEnq(n){if(!cart.includes(n)){cart.push(n);saveCart();toast('Added to enquiry: '+n)}else toast('Already in your enquiry list')}
-$('#enqList').addEventListener('click',e=>{const t=e.target.closest('[data-rm]');if(t){cart.splice(+t.dataset.rm,1);saveCart()}});
-$('#cartBtn').onclick=()=>{location.hash='contact'};
-renderCart();
+function msOpen(o){ms.classList.toggle('open',o);$('#msBtn').setAttribute('aria-expanded',o);if(o)$('#msSearch').focus({preventScroll:true})}
+$('#msBtn').onclick=()=>msOpen(!ms.classList.contains('open'));
+$('#msDone').onclick=()=>msOpen(false);
+msList.addEventListener('change',msRender);
+$('#msAll').onclick=()=>{boxes().forEach(b=>{if(b.closest('.ms-opt').style.display!=='none')b.checked=true});msRender()};
+$('#msNone').onclick=()=>{boxes().forEach(b=>b.checked=false);msRender()};
+$('#msSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim();$$('.ms-opt').forEach(o=>o.style.display=!q||o.dataset.n.includes(q)?'':'none')});
+document.addEventListener('click',e=>{if(!e.target.closest('#ms'))msOpen(false)});
+$('#enqList').addEventListener('click',e=>{const t=e.target.closest('[data-rm]');if(t){boxes().forEach(b=>{if(b.value===t.dataset.rm)b.checked=false});msRender()}});
+function preselect(name){
+  boxes().forEach(b=>{if(b.value===name)b.checked=true});msRender();
+  const isSw=SOFTWARE.some(p=>p.name===name);
+  $('#fType').value=isSw?'Software demo':(DEVICES.some(p=>p.name===name)?'Interest in devices (under development)':'Interest in IC-based products (under development)');
+  if(location.hash!=='#contact')location.hash='contact';else $('#contact').scrollIntoView();
+  toast('Selected in enquiry form: '+name);
+}
+msRender();
 
 $('#enqForm').addEventListener('submit',e=>{
-  e.preventDefault();const f=new FormData(e.target);
-  const body=`Name: ${f.get('name')}\nCompany: ${f.get('company')}\nEmail: ${f.get('email')}\nEnquiry type: ${f.get('type')}\n\nProducts:\n${cart.length?cart.map(c=>'- '+c).join('\n'):'-'}\n\nMessage:\n${f.get('msg')}`;
+  e.preventDefault();const f=new FormData(e.target),c=chosen();
+  if(!c.length){toast('Please select at least one product');msOpen(true);return}
+  const body=`Name: ${f.get('name')}\nCompany: ${f.get('company')}\nEmail: ${f.get('email')}\nEnquiry type: ${f.get('type')}\n\nProducts of interest:\n${c.map(x=>'- '+x).join('\n')}\n\nMessage:\n${f.get('msg')}`;
   location.href=`mailto:${EMAIL}?subject=${encodeURIComponent('Enquiry - '+f.get('type')+' - '+f.get('name'))}&body=${encodeURIComponent(body)}`;
   toast('Opening your email app… If nothing opens, email '+EMAIL);
 });
@@ -846,9 +965,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();if($('
 
 /* ---------- theme ---------- */
 const root=document.documentElement;
-try{const s=localStorage.getItem('lvTheme');if(s)root.dataset.theme=s}catch(e){}
+try{const s=localStorage.getItem('lvThemeV2');if(s)root.dataset.theme=s}catch(e){}
 const setIcon=()=>{$('#theme').textContent=root.dataset.theme==='dark'?'☀':'☾'};setIcon();
-$('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';setIcon();try{localStorage.setItem('lvTheme',root.dataset.theme)}catch(e){}};
+$('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';setIcon();try{localStorage.setItem('lvThemeV2',root.dataset.theme)}catch(e){}};
 
 /* ---------- nav ---------- */
 $('#burger').onclick=()=>$('#links').classList.toggle('open');
